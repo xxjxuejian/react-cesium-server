@@ -13,17 +13,32 @@
 
 已接入真实登录、会话和管理员权限检查。
 
-## 本地启动
+## 新电脑本地启动
 
-环境：Node.js >= 22.20.0，pnpm 11.1.1。在本目录执行：
+准备 Node.js >= 22.20.0 和 pnpm，使用本仓库 main 分支。在后端根目录执行以下命令，无需先创建 .env 或运行迁移。
 
 ```powershell
 pnpm install
-# 可选：不复制时使用默认端口 3000 和本机地址 127.0.0.1。
-Copy-Item .env.example .env
-pnpm db:migrate
 pnpm dev
 ```
+
+首次运行时，开发命令先执行 `src/scripts/prepare-development.ts`。仅当监听本机、使用默认 `data/app.db`、文件不存在且 NODE_ENV 不是 production 时，才建表、创建管理员并导入 3 个虚构重点单位和 6 条航线。随后启动原有热重载服务。
+
+- 默认账号为 admin，随机密码写入仅保留在本机的 `data/initial-admin.txt`。登录后建议修改密码并删除该文件。若已设置 ADMIN_USERNAME 或 ADMIN_PASSWORD，优先使用配置值，提供密码时不生成密码文件。
+- 已有数据库直接使用，不覆盖账号、数据或自动补回删除的示例。旧库缺迁移时仍需执行 `pnpm db:migrate`。如果只剩旧的 initial-admin.txt，先妥善保管并移走旧文件，再进行全新初始化。
+- `pnpm start`、自定义数据库路径或对外监听仍按下文手动迁移并初始化。生产部署不自动创建示例和管理员。
+
+### 示例数据怎样同步
+
+Git 仅跟踪 `data/flight-demo.json` 中的虚构业务字段。换电脑后自动导入这份示例，编号和时间由新库生成。个人账号、会话和日常编辑不会通过 Git 同步。需要原有数据时请先按[备份恢复说明](./docs/单实例部署与备份恢复.md)迁移个人数据库，再启动服务。
+
+已有开发库可选执行 `pnpm db:demo`。脚本使用当前 DATABASE_PATH，调用与管理页相同的校验和创建逻辑。完全相同的记录跳过，同名但内容不同时整批回滚，避免覆盖本地修改。改名后再导入会按原名补回示例。
+
+| 重点单位 | 配套航线 | 测试场景 |
+| --- | --- | --- |
+| 模拟A · 云杉试验场 | A01、A02 | 20 秒竖直爬升、水平穿越三圈 |
+| 模拟B · 青岚示范园 | B01、B02 | 斜飞转弯、高空越顶 |
+| 模拟C · 星河训练场 | C01、C02 | 圈内出发、闭合绕飞 |
 
 浏览器打开 http://127.0.0.1:3000/api/health，或在另一个终端执行：
 
@@ -52,7 +67,7 @@ pnpm start
 
 把 app 与监听入口分开，是为了测试时能使用随机端口；暂不增加更多目录或抽象层。
 
-## 数据库迁移与管理员初始化
+## 手动迁移与管理员初始化
 
 1. `pnpm db:migrate` 创建 `data/app.db`，执行 `migrations/` 中的编号 SQL。迁移记录与表结构在同一事务内提交，重复运行会跳过已完成的文件。已应用的 SQL 文件应保留，表结构变动通过新文件追加。
 2. 在本地 `.env` 中填写 ADMIN_PASSWORD，默认长度为 15～128 个字符。仅在独立的本地学习数据库中，可用 `pnpm db:seed:dev` 代替下一步的初始化命令，允许 8～128 个字符。可设置 ADMIN_USERNAME，省略时使用 admin。
@@ -120,7 +135,7 @@ src/modules/shelters/routes.ts 处理 HTTP 与权限，service.ts 执行业务�
 
 ## 重点单位管理
 
-阶段 6 新增迁移 `migrations/004_create_key_units.sql`，只建立 key_units 表，保留用户、会话、避难场所和航线。升级先运行 `pnpm db:migrate`，再启动后端。新表不放演示数据。
+阶段 6 新增迁移 `migrations/004_create_key_units.sql`，只建立 key_units 表，保留用户、会话、避难场所和航线。升级先运行 `pnpm db:migrate`，再启动后端。迁移只建表，首次启动全新本机默认开发库时另行导入示例。
 
 接口为 GET/POST `/api/system-management/key-units` 及 GET/PUT/DELETE `/api/system-management/key-units/:id`，均要求有效会话及管理员角色。参数错误为 HTTP 400、code 40004，不存在为 HTTP 404、code 40404。列表返回共同中心和圈层摘要，不读取备注、创建时间；详情返回完整记录。名称普通子串匹配，忽略英文大小写，按更新时间倒序、编号升序分页；pageSize 为 1～100。
 
@@ -132,7 +147,7 @@ src/modules/shelters/routes.ts 处理 HTTP 与权限，service.ts 执行业务�
 
 ## 航线管理
 
-阶段 5 新增迁移 `migrations/003_create_airlines.sql`，只建立 airlines 表，保留已有账号、会话和避难场所。升级先执行 `pnpm db:migrate`，再启动后端。新表不放演示数据。
+阶段 5 新增迁移 `migrations/003_create_airlines.sql`，只建立 airlines 表，保留已有账号、会话和避难场所。升级先执行 `pnpm db:migrate`，再启动后端。迁移只建表，首次启动全新本机默认开发库时另行导入示例。
 
 接口为 GET/POST `/api/system-management/airlines` 及 GET/PUT/DELETE `/api/system-management/airlines/:id`，均要求有效会话与管理员角色。列表仅返回 id、name、waypointCount、length、speed、updatedAt，按名称筛选并按更新时间倒序、编号升序分页；详情返回完整航点、备注和创建时间。参数错误为 HTTP 400、code 40003，记录不存在为 HTTP 404、code 40403。
 

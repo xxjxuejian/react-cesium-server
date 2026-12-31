@@ -1,0 +1,235 @@
+{
+  "keyUnits": [
+    {
+      "name": "模拟A · 云杉试验场",
+      "longitude": 120.142,
+      "latitude": 30.245,
+      "address": "杭州示意区域（虚构）",
+      "remark": "仅供本地模拟飞行测试，搭配模拟A组航线。坐标与圈层参数不代表真实单位。",
+      "rings": {
+        "core": {
+          "radius": 30,
+          "minHeight": 30,
+          "maxHeight": 70
+        },
+        "counter": {
+          "radius": 60,
+          "minHeight": 20,
+          "maxHeight": 80
+        },
+        "warning": {
+          "radius": 90,
+          "minHeight": 10,
+          "maxHeight": 90
+        }
+      }
+    },
+    {
+      "name": "模拟B · 青岚示范园",
+      "longitude": 120.154,
+      "latitude": 30.238,
+      "address": "杭州示意区域（虚构）",
+      "remark": "仅供本地模拟飞行测试，搭配模拟B组航线。坐标与圈层参数不代表真实单位。",
+      "rings": {
+        "core": {
+          "radius": 80,
+          "minHeight": 30,
+          "maxHeight": 80
+        },
+        "counter": {
+          "radius": 180,
+          "minHeight": 15,
+          "maxHeight": 120
+        },
+        "warning": {
+          "radius": 320,
+          "minHeight": 0,
+          "maxHeight": 160
+        }
+      }
+    },
+    {
+      "name": "模拟C · 星河训练场",
+      "longitude": 120.148,
+      "latitude": 30.254,
+      "address": "杭州示意区域（虚构）",
+      "remark": "仅供本地模拟飞行测试，搭配模拟C组航线。坐标与圈层参数不代表真实单位。",
+      "rings": {
+        "core": {
+          "radius": 50,
+          "minHeight": 20,
+          "maxHeight": 90
+        },
+        "counter": {
+          "radius": 120,
+          "minHeight": 10,
+          "maxHeight": 120
+        },
+        "warning": {
+          "radius": 220,
+          "minHeight": 0,
+          "maxHeight": 150
+        }
+      }
+    }
+  ],
+  "airlines": [
+    {
+      "name": "模拟A01 · 垂直爬升",
+      "speed": 5,
+      "remark": "搭配模拟A · 云杉试验场。20 秒爬升，依次进入警戒、反制、核心，再逐层退出。水平长度为 0 米。",
+      "waypoints": [
+        {
+          "longitude": 120.142,
+          "latitude": 30.245,
+          "altitude": 0
+        },
+        {
+          "longitude": 120.142,
+          "latitude": 30.245,
+          "altitude": 100
+        }
+      ]
+    },
+    {
+      "name": "模拟A02 · 水平穿越三圈",
+      "speed": 10,
+      "remark": "搭配模拟A · 云杉试验场。两个航点都在圈外，航段穿越三圈。用于检查倍速和掉帧时的事件。",
+      "waypoints": [
+        {
+          "longitude": 120.1404407,
+          "latitude": 30.245,
+          "altitude": 50
+        },
+        {
+          "longitude": 120.1435593,
+          "latitude": 30.245,
+          "altitude": 50
+        }
+      ]
+    },
+    {
+      "name": "模拟B01 · 斜飞转弯",
+      "speed": 12,
+      "remark": "搭配模拟B · 青岚示范园。从圈外斜飞，进入警戒和反制圈后离开，全程未进入核心圈。",
+      "waypoints": [
+        {
+          "longitude": 120.1496341,
+          "latitude": 30.2401649,
+          "altitude": 20
+        },
+        {
+          "longitude": 120.1514012,
+          "latitude": 30.2393531,
+          "altitude": 45
+        },
+        {
+          "longitude": 120.154,
+          "latitude": 30.2391275,
+          "altitude": 70
+        },
+        {
+          "longitude": 120.1563909,
+          "latitude": 30.2393531,
+          "altitude": 95
+        },
+        {
+          "longitude": 120.158262,
+          "latitude": 30.2402551,
+          "altitude": 120
+        }
+      ]
+    },
+    {
+      "name": "模拟B02 · 高空越顶",
+      "speed": 15,
+      "remark": "搭配模拟B · 青岚示范园。从中心上方经过，200 米高于全部圈层，预期无告警。",
+      "waypoints": [
+        {
+          "longitude": 120.1496341,
+          "latitude": 30.238,
+          "altitude": 200
+        },
+        {
+          "longitude": 120.154,
+          "latitude": 30.238,
+          "altitude": 200
+        },
+        {
+          "longitude": 120.1583659,
+          "latitude": 30.238,
+          "altitude": 200
+        }
+      ]
+    },
+    {
+      "name": "模拟C01 · 从核心圈出发",
+      "speed": 8,
+      "remark": "搭配模拟C · 星河训练场。起点即命中核心圈，逐层降级并解除。",
+      "waypoints": [
+        {
+          "longitude": 120.148,
+          "latitude": 30.254,
+          "altitude": 50
+        },
+        {
+          "longitude": 120.1488836,
+          "latitude": 30.254,
+          "altitude": 60
+        },
+        {
+          "longitude": 120.1495073,
+          "latitude": 30.2548118,
+          "altitude": 65
+        },
+        {
+          "longitude": 120.1504948,
+          "latitude": 30.2553531,
+          "altitude": 80
+        }
+      ]
+    },
+    {
+      "name": "模拟C02 · 闭合绕飞",
+      "speed": 15,
+      "remark": "搭配模拟C · 星河训练场。全程保持在警戒圈内且不进入反制圈，检查重复告警和闭合航线。",
+      "waypoints": [
+        {
+          "longitude": 120.1462848,
+          "latitude": 30.2531882,
+          "altitude": 50
+        },
+        {
+          "longitude": 120.148,
+          "latitude": 30.2523763,
+          "altitude": 55
+        },
+        {
+          "longitude": 120.1497152,
+          "latitude": 30.2531882,
+          "altitude": 60
+        },
+        {
+          "longitude": 120.1497152,
+          "latitude": 30.2548118,
+          "altitude": 65
+        },
+        {
+          "longitude": 120.148,
+          "latitude": 30.2556237,
+          "altitude": 60
+        },
+        {
+          "longitude": 120.1462848,
+          "latitude": 30.2548118,
+          "altitude": 55
+        },
+        {
+          "longitude": 120.1462848,
+          "latitude": 30.2531882,
+          "altitude": 50
+        }
+      ]
+    }
+  ]
+}
