@@ -55,7 +55,7 @@ pnpm start
 ## 数据库迁移与管理员初始化
 
 1. `pnpm db:migrate` 创建 `data/app.db`，执行 `migrations/` 中的编号 SQL。迁移记录与表结构在同一事务内提交，重复运行会跳过已完成的文件。已应用的 SQL 文件应保留，表结构变动通过新文件追加。
-2. 在本地 `.env` 中填写 ADMIN_PASSWORD，长度为 15～128 个字符。可设置 ADMIN_USERNAME，省略时使用 admin。
+2. 在本地 `.env` 中填写 ADMIN_PASSWORD，默认长度为 15～128 个字符。仅在独立的本地学习数据库中，可用 `pnpm db:seed:dev` 代替下一步的初始化命令，允许 8～128 个字符。可设置 ADMIN_USERNAME，省略时使用 admin。
 3. 运行 `pnpm db:seed` 创建初始管理员。已有管理员时跳过。初始化后可从 `.env` 中移除 ADMIN_PASSWORD。
 4. `pnpm dev` 或 `pnpm start` 先检查迁移记录，再启动 HTTP 服务。若提示数据库未就绪，先运行迁移。
 
@@ -67,7 +67,7 @@ DATABASE_PATH 可以是绝对路径或相对于后端项目根目录的路径，
 
 ## 登录与前端联调
 
-完成数据库迁移和管理员初始化后启动后端，再在前端运行 `pnpm dev`。浏览器通过 Vite 的 `/api` 代理访问本机后端，登录使用自己初始化的账号。
+完成数据库迁移和管理员初始化后启动后端，再在前端运行 `pnpm dev`。浏览器通过 Vite 的 `/api` 代理访问本机后端，登录使用自己初始化的账号。切换启动方式不会修改已有密码，请勿将学习数据库直接用于生产。
 
 | 方法和路径 | 用途 |
 | --- | --- |
@@ -83,7 +83,7 @@ DATABASE_PATH 可以是绝对路径或相对于后端项目根目录的路径，
 
 阶段 3 已实现 GET/POST `/api/system-management/users`、PUT/DELETE `/api/system-management/users/:id`，以及 PUT `/api/system-management/users/:id/password`。全部要求有效会话和管理员身份。列表支持用户名、昵称、状态、部门、手机号筛选，page 默认 1、pageSize 默认 10，最多 100；按创建时间倒序、编号升序分页。
 
-新增资料必须包含 username、nickname、status、gender、role 和 15～128 个字符的 password；department、phone、email 可省略并保存为空字符串。角色固定 admin/viewer。普通资料编辑不修改密码，重置接口只需提交 `{ password }`。返回资料不会包含密码哈希或会话数据，用户名冲突返回 409。
+新增资料必须包含 username、nickname、status、gender、role 和 password（新增和重置时，`pnpm dev` 允许 8～128 个字符，`pnpm start` 要求 15～128 个字符）；department、phone、email 可省略并保存为空字符串。角色固定 admin/viewer。普通资料编辑不修改密码，重置接口只需提交 `{ password }`。返回资料不会包含密码哈希或会话数据，用户名冲突返回 409。
 
 从 `src/app.ts` 进入 `src/modules/users/routes.ts`，路由读取请求并调用 `service.ts`；后者使用资料白名单、参数化 SQL 和事务，`types.ts` 解释业务字段。异步密码哈希后再次验证管理员当前身份，防止哈希期间停用或降级后仍能写入。
 

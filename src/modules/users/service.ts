@@ -1,5 +1,6 @@
 import { randomUUID } from "node:crypto";
 import type { DatabaseSync, SQLInputValue } from "node:sqlite";
+import { minPasswordLength } from "../../password.js";
 import type { UserValues } from "./types.js";
 
 /** 预期的用户业务错误，由路由转换为 HTTP 错误。 */
@@ -76,8 +77,8 @@ export function validateValues(input: unknown): UserValues {
 
 export function validatePassword(value: unknown): string {
   // 密码中的空格也有意义，不调用 trim。
-  if (typeof value !== "string" || value.length < 15 || value.length > 128)
-    throw new UserError(400, "密码长度须为 15～128 个字符");
+  if (typeof value !== "string" || value.length < minPasswordLength || value.length > 128)
+    throw new UserError(400, `密码长度须为 ${minPasswordLength}～128 个字符`);
   return value;
 }
 

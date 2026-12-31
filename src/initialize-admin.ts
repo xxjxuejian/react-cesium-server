@@ -1,6 +1,6 @@
 import { randomUUID } from "node:crypto";
 import type { DatabaseSync } from "node:sqlite";
-import { hashPassword } from "./password.js";
+import { hashPassword, minPasswordLength } from "./password.js";
 
 export async function initializeAdmin(
   database: DatabaseSync,
@@ -13,8 +13,8 @@ export async function initializeAdmin(
   if (username.length === 0 || username.length > 64) {
     throw new Error("管理员用户名长度须为 1～64 个字符");
   }
-  if (!password || password.length < 15 || password.length > 128) {
-    throw new Error("请设置 15～128 个字符的 ADMIN_PASSWORD");
+  if (!password || password.length < minPasswordLength || password.length > 128) {
+    throw new Error(`请设置 ${minPasswordLength}～128 个字符的 ADMIN_PASSWORD`);
   }
 
   const passwordHash = await hashPassword(password);

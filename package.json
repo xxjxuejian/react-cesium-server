@@ -9,13 +9,14 @@
     "node": ">=22.20.0"
   },
   "scripts": {
-    "dev": "tsx watch --env-file-if-exists=.env src/server.ts",
+    "dev": "tsx watch --env-file-if-exists=.env src/server.ts --dev-passwords",
     "build": "tsc -p tsconfig.json",
     "start": "node --env-file-if-exists=.env dist/server.js",
     "typecheck": "tsc --noEmit -p tsconfig.json",
     "lint": "eslint .",
     "test": "tsx --test tests/*.test.ts",
     "db:migrate": "tsx --env-file-if-exists=.env src/scripts/migrate.ts",
+    "db:seed:dev": "tsx --env-file-if-exists=.env src/scripts/seed.ts --dev-passwords",
     "db:seed": "tsx --env-file-if-exists=.env src/scripts/seed.ts",
     "db:backup": "tsx --env-file-if-exists=.env src/scripts/backup.ts",
     "db:restore": "tsx src/scripts/restore.ts",

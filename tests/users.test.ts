@@ -5,6 +5,7 @@ import { createApp } from "../src/app.js";
 import { applyMigrations, openDatabase } from "../src/db.js";
 import { initializeAdmin } from "../src/initialize-admin.js";
 import {
+  validatePassword,
   resetPassword,
   updateUser,
   deleteUser,
@@ -12,6 +13,16 @@ import {
 import { hashPassword, verifyPassword } from "../src/password.js";
 
 const password = "stage-three-test-password";
+test("默认密码长度为 15～128 位，只有开发参数允许 8 位", () => {
+  const min = process.argv.includes("--dev-passwords") ? 8 : 15;
+  assert.throws(() => validatePassword("a".repeat(min - 1)), new RegExp(min + "～128"));
+  for (const length of [min, 128]) {
+    const value = "a".repeat(length);
+    assert.equal(validatePassword(value), value);
+  }
+  assert.throws(() => validatePassword("a".repeat(129)));
+});
+
 const profile = {
   username: "learner",
   nickname: "学习账号",

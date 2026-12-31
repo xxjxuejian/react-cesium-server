@@ -1,5 +1,8 @@
 import { randomBytes, scrypt, timingSafeEqual } from "node:crypto";
 
+// 只有本地开发命令显式传入这个参数。普通启动和生产部署默认要求至少 15 位。
+export const minPasswordLength = process.argv.includes("--dev-passwords") ? 8 : 15;
+
 const cost = 2 ** 15;
 const blockSize = 8;
 const parallelization = 3;
