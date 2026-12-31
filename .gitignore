@@ -3,9 +3,11 @@ dist/
 .env
 .env.*
 !.env.example
-# 仅同步可公开的模拟飞行示例，运行数据和本机初始密码继续忽略。
+# 仅跟踪模拟示例和业务快照，数据库、同步标记和初始密码留在本机。
 /data/*
 !/data/flight-demo.json
+!/data/business-data.json
+*.business-sync
 *.log
 
 # 数据库快照不提交；备份目录应位于静态发布目录之外。

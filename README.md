@@ -22,23 +22,61 @@ pnpm install
 pnpm dev
 ```
 
-首次运行时，开发命令先执行 `src/scripts/prepare-development.ts`。仅当监听本机、使用默认 `data/app.db`、文件不存在且 NODE_ENV 不是 production 时，才建表、创建管理员并导入 3 个虚构重点单位和 6 条航线。随后启动原有热重载服务。
+首次运行时，开发命令先执行 `src/scripts/prepare-development.ts`。仅当监听本机、使用默认 `data/app.db`、文件不存在且 NODE_ENV 不是 production 时，才建表、创建管理员并恢复 `data/business-data.json` 中的三类业务数据。随后启动原有热重载服务。
 
 - 默认账号为 admin，随机密码写入仅保留在本机的 `data/initial-admin.txt`。登录后建议修改密码并删除该文件。若已设置 ADMIN_USERNAME 或 ADMIN_PASSWORD，优先使用配置值，提供密码时不生成密码文件。
 - 已有数据库直接使用，不覆盖账号、数据或自动补回删除的示例。旧库缺迁移时仍需执行 `pnpm db:migrate`。如果只剩旧的 initial-admin.txt，先妥善保管并移走旧文件，再进行全新初始化。
 - `pnpm start`、自定义数据库路径或对外监听仍按下文手动迁移并初始化。生产部署不自动创建示例和管理员。
 
-### 示例数据怎样同步
+### 换电脑时同步业务数据
 
-Git 仅跟踪 `data/flight-demo.json` 中的虚构业务字段。换电脑后自动导入这份示例，编号和时间由新库生成。个人账号、会话和日常编辑不会通过 Git 同步。需要原有数据时请先按[备份恢复说明](./docs/单实例部署与备份恢复.md)迁移个人数据库，再启动服务。
+`data/business-data.json` 保存避难场所、航线和重点单位的完整快照。保留编号、创建时间和更新时间，因此同名记录也可以区分。删除后的记录不会出现在下一份快照里。用户、密码、会话、数据库文件、同步标记和备份都不进入快照。两台电脑各自维护登录账号。
 
-已有开发库可选执行 `pnpm db:demo`。脚本使用当前 DATABASE_PATH，调用与管理页相同的校验和创建逻辑。完全相同的记录跳过，同名但内容不同时整批回滚，避免覆盖本地修改。改名后再导入会按原名补回示例。
+**离开当前电脑前**，保存页面编辑，然后在后端仓库执行以下命令。
+
+```powershell
+pnpm db:export
+git diff -- data/business-data.json
+```
+
+避难场所包含联系人和手机号，另外还有地址、坐标和备注。只提交确认可公开的测试数据。导出命令不会自动提交或上传。确认差异后执行以下命令。
+
+```powershell
+git add data/business-data.json
+git commit -m "data: 更新本地学习业务数据"
+git push origin main
+```
+
+**到另一台电脑后**，全新克隆时运行 `pnpm install`、`pnpm dev` 即可。已有数据库的电脑请先保存本机改动，停止开发服务，再执行以下命令。
+
+```powershell
+git pull --ff-only
+pnpm db:import
+pnpm dev
+```
+
+如果代码更新引入了新迁移，先运行 `pnpm db:migrate`。拉取代码不会自动覆盖已有数据库。数据一致时导入不做替换。发生变化时，命令先在 `backups/` 生成数据库备份，再用事务整体替换三张业务表。空数组会清空对应表，缺少数组会拒绝导入。任一写入失败都回滚。
+
+**出现冲突时**，先核对当前 DATABASE_PATH、Git 差异和本地数据。每个数据库旁的 `.business-sync` 文件只记录上次同步内容的摘要。已有旧库第一次同步可能没有标记。两边都有改动时不会自动合并，建议先用 `pnpm db:backup backups/keep-local.db` 保存本地库，使用未占用的文件名，同时另存当前 JSON。
+
+| 明确要保留的版本 | 操作 | 覆盖范围 |
+| --- | --- | --- |
+| 刚拉取的 JSON | `pnpm db:import --replace` | 覆盖本地三张业务表，仍会先自动备份 |
+| 本机数据库 | `pnpm db:export --replace` | 重新生成本地 JSON，需另行提交推送 |
+
+需要保留原账号或完整迁移数据库时，按[备份恢复说明](./docs/单实例部署与备份恢复.md)操作。生产启动不会自动导入开发快照。
+
+### 可选的模拟飞行示例
+
+`data/flight-demo.json` 是固定练习样例。仅在希望补回这些样例时运行 `pnpm db:demo`，不会随启动自动导入。相同记录跳过，同名不同内容时回滚。手动补回后如需跨电脑同步，再执行导出。
 
 | 重点单位 | 配套航线 | 测试场景 |
 | --- | --- | --- |
 | 模拟A · 云杉试验场 | A01、A02 | 20 秒竖直爬升、水平穿越三圈 |
 | 模拟B · 青岚示范园 | B01、B02 | 斜飞转弯、高空越顶 |
 | 模拟C · 星河训练场 | C01、C02 | 圈内出发、闭合绕飞 |
+
+### 检查服务
 
 浏览器打开 http://127.0.0.1:3000/api/health，或在另一个终端执行：
 
@@ -123,7 +161,7 @@ DATABASE_PATH 可以是绝对路径或相对于后端项目根目录的路径，
 
 ## 避难场所管理
 
-阶段 4 新增迁移 migrations/002_create_shelters.sql，只增加 shelters 表，保留账号、会话和旧迁移记录。升级先运行 pnpm db:migrate，再启动后端。新库的场所列表为空，不自动写演示数据。
+阶段 4 新增迁移 migrations/002_create_shelters.sql，只增加 shelters 表，保留账号、会话和旧迁移记录。升级先运行 pnpm db:migrate，再启动后端。迁移只建表，全新默认开发库由首次开发启动命令恢复业务快照。
 
 已提供 GET/POST /api/system-management/shelters 与 GET/PUT/DELETE /api/system-management/shelters/:id，全部要求有效会话及管理员角色。列表支持名称、形态、用途、状态、管理单位与地址筛选，按更新时间倒序、编号升序分页，pageSize 为 1～100。列表与详情均返回完整资料。
 
@@ -135,7 +173,7 @@ src/modules/shelters/routes.ts 处理 HTTP 与权限，service.ts 执行业务�
 
 ## 重点单位管理
 
-阶段 6 新增迁移 `migrations/004_create_key_units.sql`，只建立 key_units 表，保留用户、会话、避难场所和航线。升级先运行 `pnpm db:migrate`，再启动后端。迁移只建表，首次启动全新本机默认开发库时另行导入示例。
+阶段 6 新增迁移 `migrations/004_create_key_units.sql`，只建立 key_units 表，保留用户、会话、避难场所和航线。升级先运行 `pnpm db:migrate`，再启动后端。迁移只建表，首次启动全新本机默认开发库时另行恢复业务快照。
 
 接口为 GET/POST `/api/system-management/key-units` 及 GET/PUT/DELETE `/api/system-management/key-units/:id`，均要求有效会话及管理员角色。参数错误为 HTTP 400、code 40004，不存在为 HTTP 404、code 40404。列表返回共同中心和圈层摘要，不读取备注、创建时间；详情返回完整记录。名称普通子串匹配，忽略英文大小写，按更新时间倒序、编号升序分页；pageSize 为 1～100。
 
@@ -147,7 +185,7 @@ src/modules/shelters/routes.ts 处理 HTTP 与权限，service.ts 执行业务�
 
 ## 航线管理
 
-阶段 5 新增迁移 `migrations/003_create_airlines.sql`，只建立 airlines 表，保留已有账号、会话和避难场所。升级先执行 `pnpm db:migrate`，再启动后端。迁移只建表，首次启动全新本机默认开发库时另行导入示例。
+阶段 5 新增迁移 `migrations/003_create_airlines.sql`，只建立 airlines 表，保留已有账号、会话和避难场所。升级先执行 `pnpm db:migrate`，再启动后端。迁移只建表，首次启动全新本机默认开发库时另行恢复业务快照。
 
 接口为 GET/POST `/api/system-management/airlines` 及 GET/PUT/DELETE `/api/system-management/airlines/:id`，均要求有效会话与管理员角色。列表仅返回 id、name、waypointCount、length、speed、updatedAt，按名称筛选并按更新时间倒序、编号升序分页；详情返回完整航点、备注和创建时间。参数错误为 HTTP 400、code 40003，记录不存在为 HTTP 404、code 40403。
 

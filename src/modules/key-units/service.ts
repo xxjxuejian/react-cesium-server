@@ -1,3 +1,4 @@
+import type { SnapshotIdentity } from "../../business-data.js";
 import { randomUUID } from "node:crypto";
 import type { DatabaseSync, SQLInputValue, SQLOutputValue } from "node:sqlite";
 import type {
@@ -176,9 +177,14 @@ export function listKeyUnits(
     .map(toSummary);
   return { list, total };
 }
-export function createKeyUnit(database: DatabaseSync, input: unknown) {
+// 仅快照导入传入第三个参数。页面新增仍由服务端生成编号和时间。
+export function createKeyUnit(
+  database: DatabaseSync,
+  input: unknown,
+  restored?: SnapshotIdentity,
+) {
   const values = validateKeyUnit(input);
-  const id = randomUUID();
+  const id = restored?.id ?? randomUUID();
   const now = new Date().toISOString();
   // 共同中心和完整三层参数一次写入；SQL 失败时整条记录不会保存。
   database
@@ -194,8 +200,8 @@ export function createKeyUnit(database: DatabaseSync, input: unknown) {
       values.address,
       values.remark,
       JSON.stringify(values.rings),
-      now,
-      now,
+      restored?.createdAt ?? now,
+      restored?.updatedAt ?? now,
     );
   return getKeyUnit(database, id);
 }

@@ -6,6 +6,7 @@ import { verifyPassword } from "../src/password.js";
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { applyMigrations, openDatabase } from "../src/db.js";
+import { captureSnapshot, readSnapshot } from "../src/business-data.js";
 import { importFlightDemo } from "../src/flight-demo.js";
 
 test("飞行示例可重复导入，保留垂直航段和已有记录", () => {
@@ -51,8 +52,7 @@ test("新电脑首次启动可用本机随机密码登录，再次启动保留�
     try {
       const user = db.prepare("SELECT password_hash FROM users WHERE username = 'admin'").get();
       assert.ok(await verifyPassword(password, String(user?.password_hash)));
-      assert.equal(db.prepare("SELECT count(*) AS n FROM key_units").get()?.n, 3);
-      assert.equal(db.prepare("SELECT count(*) AS n FROM airlines").get()?.n, 6);
+      assert.deepEqual(captureSnapshot(db), readSnapshot());
       db.exec("DELETE FROM airlines");
     } finally {
       db.close();

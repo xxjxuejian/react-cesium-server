@@ -1,3 +1,4 @@
+import type { SnapshotIdentity } from "../../business-data.js";
 import { randomUUID } from "node:crypto";
 import type { DatabaseSync, SQLInputValue, SQLOutputValue } from "node:sqlite";
 import type {
@@ -178,9 +179,14 @@ export function listAirlines(
     .map(toSummary);
   return { list, total };
 }
-export function createAirline(database: DatabaseSync, input: unknown) {
+// 仅快照导入传入第三个参数。页面新增仍由服务端生成编号和时间。
+export function createAirline(
+  database: DatabaseSync,
+  input: unknown,
+  restored?: SnapshotIdentity,
+) {
   const values = validateAirline(input);
-  const id = randomUUID();
+  const id = restored?.id ?? randomUUID();
   const now = new Date().toISOString();
   const length = calculateAirlineLength(values.waypoints);
   // 一条 INSERT 同时保存完整航点与计算摘要，数据库异常时整条写入失败。
@@ -197,8 +203,8 @@ export function createAirline(database: DatabaseSync, input: unknown) {
       JSON.stringify(values.waypoints),
       values.waypoints.length,
       length,
-      now,
-      now,
+      restored?.createdAt ?? now,
+      restored?.updatedAt ?? now,
     );
   return getAirline(database, id);
 }

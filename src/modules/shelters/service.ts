@@ -1,3 +1,4 @@
+import type { SnapshotIdentity } from "../../business-data.js";
 import { randomUUID } from "node:crypto";
 import type { DatabaseSync, SQLInputValue, SQLOutputValue } from "node:sqlite";
 import type { ShelterRecord, ShelterValues } from "./types.js";
@@ -247,15 +248,20 @@ function parameters(values: ShelterValues): SQLInputValue[] {
     values.description ?? null,
   ];
 }
-export function createShelter(database: DatabaseSync, input: unknown) {
-  const values = validateShelter(input),
-    id = randomUUID(),
-    now = new Date().toISOString();
+// 仅快照导入传入第三个参数。页面新增仍由服务端生成编号和时间。
+export function createShelter(
+  database: DatabaseSync,
+  input: unknown,
+  restored?: SnapshotIdentity,
+) {
+  const values = validateShelter(input);
+  const id = restored?.id ?? randomUUID();
+  const now = new Date().toISOString();
   database
     .prepare(
       `INSERT INTO shelters (name,facility_type,shelter_usage,operation_status,capacity,available_capacity,facilities_json,address,longitude,latitude,height,management_unit,contact_name,contact_phone,description,id,created_at,updated_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
     )
-    .run(...parameters(values), id, now, now);
+    .run(...parameters(values), id, restored?.createdAt ?? now, restored?.updatedAt ?? now);
   return getShelter(database, id);
 }
 export function updateShelter(
