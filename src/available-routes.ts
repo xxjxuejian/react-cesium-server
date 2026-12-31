@@ -177,6 +177,19 @@ export function getAvailableRoutes(role: string) {
   if (role !== "admin") return availableRoutes;
   return [
     ...availableRoutes,
+    // 模拟预览依赖两个管理员查询接口，普通用户不应获得入口。
+    {
+      path: "flight-simulation",
+      name: "FlightSimulation",
+      component: "flight-simulation",
+      meta: {
+        title: "模拟飞行",
+        titleKey: "menu.flightSimulation",
+        icon: "SendOutlined",
+        showInMenu: true,
+        order: 7,
+      },
+    },
     {
       path: "system-management",
       name: "SystemManagement",

@@ -56,6 +56,10 @@ test("真实会话支持登录、恢复、角色校验、过期、停用和撤�
     assert.equal(admin.user.password_hash, undefined);
     assert.ok(admin.routes.some((route: { path: string }) => route.path === "home"));
     assert.ok(admin.routes.some((route: { path: string }) => route.path === "system-management"));
+    const flight = admin.routes.find((route: { path: string }) => route.path === "flight-simulation");
+    assert.equal(flight.component, "flight-simulation");
+    assert.equal(flight.meta.showInMenu, true);
+    assert.equal(flight.meta.titleKey, "menu.flightSimulation");
     assert.equal((await fetch(`${url}/test/admin`, auth(admin.accessToken))).status, 204);
 
     const stored = database.prepare("SELECT token_hash, expires_at, created_at FROM sessions").get();
@@ -68,6 +72,7 @@ test("真实会话支持登录、恢复、角色校验、过期、停用和撤�
     const viewer = (await (await login(url, "viewer")).json()).data;
     assert.equal(viewer.user.role, "viewer");
     assert.ok(viewer.routes.every((route: { path: string }) => route.path !== "system-management"));
+    assert.ok(viewer.routes.every((route: { path: string }) => route.path !== "flight-simulation"));
     assert.equal((await fetch(`${url}/test/admin`, auth(viewer.accessToken))).status, 403);
     database.exec("UPDATE users SET role = 'admin' WHERE username = 'viewer'");
     assert.equal((await fetch(`${url}/test/admin`, auth(viewer.accessToken))).status, 204);
